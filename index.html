@@ -3740,11 +3740,10 @@ html.con-puntero, html.con-puntero * { cursor: none !important; }
 
 <!-- 50-sala-contacto.html -->
 <section class="sala sala--contact" id="contact" data-seccion="contact" data-nombre="Write to me" tabindex="-1" aria-labelledby="contact-t">
-  <div class="escena" data-escena="esfera">
+  <div class="escena" data-escena="resuelto">
     <div class="escena__marco cont reja">
       <h2 class="portada__nombre t-display" id="contact-t" style="--col: 1 / span 4">Write to me</h2>
       <div class="contacto" style="--col: 1 / span 2">
-        <p class="t-lectura">Email is the fastest way to reach me.</p>
         <p class="contacto__correo t-titulo" id="contact-correo">ciaranibar@gmail.com</p>
         <div class="contacto__acciones">
           <button class="boton" type="button" data-copiar="ciaranibar@gmail.com" data-copiado="Copied" aria-describedby="contact-correo">
@@ -4903,18 +4902,20 @@ window.IDIOMA_ES = {"Skip to the work": "Ir a los proyectos", "Carolina Aranibar
   };
 
   // cubo Rubik revuelto (Caro, 11-12): seis caras de tres por tres, cada pegatina hecha de cuadraditos; lo que sobra flota alrededor
-  formas.cubo = function (F, pal, R, rnd) {
+  function rubik(resuelto) { return function (F, pal, R, rnd) {
     F.eje = 'y'; F.pitch0 = -0.52; F.yaw0 = 0.68; F.vueltas = 0.6; F.ocio = 0.55;
     var a = R * 0.6, celda = 2 * a / 3, lado = celda * 0.86;
     var porPeg = Math.floor(N * 0.97 / 54), g = Math.max(2, Math.floor(Math.sqrt(porPeg))), paso = lado / g, h = paso * 0.5 * 0.88;
     // normal, este y norte de cada cara
     var CARAS = [[0, 0, 1, 1, 0, 0, 0, 1, 0], [0, 0, -1, -1, 0, 0, 0, 1, 0], [1, 0, 0, 0, 0, -1, 0, 1, 0], [-1, 0, 0, 0, 0, 1, 0, 1, 0], [0, 1, 0, 1, 0, 0, 0, 0, -1], [0, -1, 0, 1, 0, 0, 0, 0, 1]];
     var TONOS = [[0, 1], [1, 1], [2, 1], [3, 1], [0, 0.42], [0, 1], [1, 1], [2, 1], [3, 1]];
+    // resuelto: un color por cara; las tres que se ven en reposo son rojo, azul y amarillo, y sus opuestas negro, gris y papel
+    var CARA_RESUELTA = [[0, 1], [1, 1], [0, 0.42], [2, 1], [3, 1], [4, 1]];
     var i = 0;
     for (var c = 0; c < 6 && i < N; c++) {
       var K = CARAS[c];
       for (var q = 0; q < 9 && i < N; q++) {
-        var t = TONOS[Math.floor(rnd() * TONOS.length)], col = pal[t[0]], alfa = t[1];
+        var t = resuelto ? CARA_RESUELTA[c] : TONOS[Math.floor(rnd() * TONOS.length)], col = pal[t[0]], alfa = t[1];
         var cu = (q % 3 - 1) * celda, cv = (Math.floor(q / 3) - 1) * celda;
         for (var m = 0; m < g * g && i < N; m++, i++) {
           var u = cu + ((m % g) + 0.5) * paso - lado / 2, v = cv + (Math.floor(m / g) + 0.5) * paso - lado / 2;
@@ -4932,7 +4933,10 @@ window.IDIOMA_ES = {"Skip to the work": "Ir a los proyectos", "Carolina Aranibar
         Math.min(h, R * 0.022) * (0.6 + 0.8 * rnd()), prim ? pal[1 + (i % 3)] : pal[0], prim ? 0.9 : 0.4);
     }
     for (; i < N; i++) F.nada(i);
-  };
+  }; }
+  formas.cubo = rubik(false);
+  // el cierre: el mismo cubo, resuelto (Caro, 11-12)
+  formas.resuelto = rubik(true);
 
   function teselas(R, cb) {
     var oro = Math.PI * (3 - Math.sqrt(5)), h = Math.sqrt(4 * Math.PI / N) * R * 0.5 * 0.9;
