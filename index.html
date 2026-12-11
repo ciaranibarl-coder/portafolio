@@ -12520,12 +12520,23 @@ Luna.pantalla('ajustes', {
       ficha.innerHTML = '<b class="insp__n">' + T(c.nombre) + '</b><code class="insp__c">.' + c.clase + '</code><div class="insp__g">' + filas + '</div>';
       caja.style.left = r.left + 'px'; caja.style.top = r.top + 'px'; caja.style.width = r.width + 'px'; caja.style.height = r.height + 'px';
       caja.style.borderRadius = cs.borderTopLeftRadius === '0px' ? '2px' : 'calc(' + cs.borderTopLeftRadius + ' * ' + escala.toFixed(3) + ')';
-      var H = host.getBoundingClientRect(), w = ficha.offsetWidth, h = ficha.offsetHeight, g = 16, x, y;
-      if (innerWidth - H.right >= w + g + 8) x = H.right + g;
-      else if (H.left >= w + g + 8) x = H.left - g - w;
-      else x = Math.min(innerWidth - w - 8, Math.max(8, r.left));
-      y = Math.max(8, Math.min(innerHeight - h - 8, r.top + r.height / 2 - h / 2));
-      if (x > H.left - w && x < H.right && r.bottom + g + h < innerHeight) y = r.bottom + g;
+      /* la ficha va siempre fuera del telefono (marco y botones incluidos), para no tapar lo que se toca */
+      ficha.style.maxWidth = '';
+      var D = (host.closest('.fono') || host).getBoundingClientRect(), g = 20, m = 8, x, y;
+      var der = innerWidth - D.right - g - m, izq = D.left - g - m, w = ficha.offsetWidth;
+      var lado = der >= w ? 'der' : izq >= w ? 'izq' : (Math.max(der, izq) >= 180 ? (der >= izq ? 'der' : 'izq') : '');
+      if (lado && Math.max(der, izq) < w) { ficha.style.maxWidth = Math.floor(lado === 'der' ? der : izq) + 'px'; w = ficha.offsetWidth; }
+      var h = ficha.offsetHeight;
+      if (lado) {
+        x = lado === 'der' ? D.right + g : D.left - g - w;
+        y = Math.max(m, Math.min(innerHeight - h - m, r.top + r.height / 2 - h / 2));
+      } else {
+        /* pantalla angosta: arriba o abajo del telefono, nunca encima */
+        x = Math.min(innerWidth - w - m, Math.max(m, D.left + D.width / 2 - w / 2));
+        if (D.top - g - h >= m) y = D.top - g - h;
+        else if (D.bottom + g + h <= innerHeight - m) y = D.bottom + g;
+        else y = (D.top > innerHeight - D.bottom) ? m : innerHeight - h - m;
+      }
       ficha.style.left = Math.round(x) + 'px'; ficha.style.top = Math.round(y) + 'px';
       caja.classList.add('es-visible'); ficha.classList.add('es-visible');
     }
